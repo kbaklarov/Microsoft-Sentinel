@@ -3,7 +3,7 @@
 ## Description
 
 The analytics rule looks for suspicious services in DeviceEvents table.
-As mentioned in the logic below, the installed service is considered suspicious if it meets one or more of the following:
+As mentioned in the logic below, the installed service is considered suspicious if it meets one or more of the following:<br>
 Not present in the Common Service Names list (a list with service names from DeviceEvents table for the last 30 days.)
 
 
