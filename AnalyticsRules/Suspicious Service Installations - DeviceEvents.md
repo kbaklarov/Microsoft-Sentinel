@@ -4,7 +4,12 @@
 
 The analytics rule looks for suspicious services in DeviceEvents table.
 As mentioned in the logic below, the installed service is considered suspicious if it meets one or more of the following:<br>
-Not present in the Common Service Names list (a list with service names from DeviceEvents table for the last 30 days.)
+- Not present in the Common Service Names list (see commonServiceNames list);
+- Installed by an installer not commonly used or used for malicious purposes (see SuspiciousInstallers list);
+- Installed in an unexpected folder or folder not commonly used for service installations (see SuspiciousServiceImages list);
+- A suspicious command line is used for the installation (see SuspiciousCommandLine list);
+The detection can be modified by including or excluding one or more of the aforementioned lists.
+Microsoft Corporation has been excluded from the company names in order to reduce false positives.
 
 
 ## KQL query
