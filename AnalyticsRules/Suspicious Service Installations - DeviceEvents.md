@@ -1,4 +1,4 @@
-# Suspicious Service Installation
+# Suspicious Service Installation - DeviceEvents
 
 ## Description
 
