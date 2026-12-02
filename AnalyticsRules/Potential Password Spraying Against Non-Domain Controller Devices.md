@@ -1,4 +1,4 @@
-# Suspicious Service Installation - DeviceEvents
+# Potential Password Spraying Against Non-Domain Controller Devices.
 
 ## Description
 
