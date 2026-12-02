@@ -1,0 +1,76 @@
+# Suspicious Service Installation
+
+## KQL query
+
+```KQL
+let commonServiceNames = (DeviceEvents
+| where Timestamp >= ago(30d)
+| where ActionType == "ServiceInstalled"
+| extend AdditionalFields = parse_json(AdditionalFields)
+| extend
+    ServiceName = tostring(AdditionalFields.ServiceName),
+    ServiceAccount = tostring(AdditionalFields.ServiceAccount),
+    ServiceStartType = tostring(AdditionalFields.ServiceStartType),
+    ServiceType = tostring(AdditionalFields.ServiceType)
+| summarize count() by ServiceName
+| sort by count_ desc
+| top 1000  by count_
+| where count_ >= 1000);
+let SuspiciousInstallers = dynamic([
+    "sc.exe",
+    "powershell.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "wmic.exe",
+    "psexec.exe",
+    "rundll32.exe",
+    "regsvr32.exe",
+    "mshta.exe",
+    "wscript.exe",
+    "cscript.exe"
+]);
+let SuspiciousServiceImages = dynamic([
+    @"\ProgramData\",
+    @"\Users\",
+    @"\AppData\",
+    @"\Temp\",
+    @"\Windows\Temp\",
+    @"\Downloads\",
+    @"\Recycle.Bin\"
+]);
+let SuspiciousInterpreters = dynamic([
+    "powershell.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "rundll32.exe",
+    "regsvr32.exe",
+    "mshta.exe",
+    "wscript.exe",
+    "cscript.exe"
+]);
+let SuspiciousCommandLine = dynamic([
+    "-enc",
+    "encodedcommand",
+    "downloadstring",
+    "invoke-expression",
+    "iex(",
+    "frombase64string",
+    "http://",
+    "https://"
+]);
+DeviceEvents
+| where TimeGenerated > ago(7d)
+| where ActionType == "ServiceInstalled"
+| extend AdditionalFields = parse_json(AdditionalFields)
+| extend
+    ServiceName = tostring(AdditionalFields.ServiceName),
+    ServiceAccount = tostring(AdditionalFields.ServiceAccount),
+    ServiceStartType = tostring(AdditionalFields.ServiceStartType),
+    ServiceType = tostring(AdditionalFields.ServiceType)
+| where ServiceName !in (commonServiceNames)
+//| where InitiatingProcessFileName has_any (SuspiciousInstallers)
+//| where ProcessCommandLine has_any (SuspiciousCommandLine)
+//| where FolderPath has_any (SuspiciousServiceImages)
+| where FileName has_any (SuspiciousInterpreters)
+| where InitiatingProcessVersionInfoCompanyName != @"Microsoft Corporation"
+```
