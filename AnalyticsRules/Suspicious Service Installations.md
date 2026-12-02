@@ -1,5 +1,11 @@
 # Suspicious Service Installation
 
+## Description
+
+The analytics rule looks for suspicious services in DeviceEvents table.
+As mentioned in the logic below, the installed service is considered suspicious if it meets one or more of the following:
+
+
 ## KQL query
 
 ```KQL
